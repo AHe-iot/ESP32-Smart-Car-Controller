@@ -232,3 +232,33 @@ Feel free to use, modify, and distribute.
 
 
 **Happy Driving!** 🚗💨
+
+
+---
+
+## MQTT IoT Extension (二次开发 by Hu He)
+
+This fork adds a non-blocking MQTT module (`mqtt_module.ino`) on top of the original WiFi car, so the car can join a standard IoT broker and be controlled beyond the local web UI.
+
+### Added capabilities
+- **Telemetry uplink**: publishes distance, battery, RSSI and run mode every 2 s
+- **Command downlink**: subscribes to a control topic for `F B L R S / AUTO / STOP`
+- **Connection management**: non-blocking reconnect with an LWT will message (`offline`)
+
+### Dependency
+- [PubSubClient](https://github.com/knolleary/pubsubclient) (install via Arduino Library Manager)
+
+### Topics
+
+| Topic | Direction | QoS | Payload example |
+|---|---|---|---|
+| `esp32car/telemetry` | device -> cloud | 0 | `{"dist":24,"bat":87,"rssi":-58,"mode":"manual"}` |
+| `esp32car/cmd` | cloud -> device | 1 | `F` / `S` / `AUTO` / `STOP` |
+| `esp32car/status` | device -> cloud | 1 | `online` / `ok` / `obstacle` / `busy` |
+
+### Quick test
+1. Set your home WiFi credentials and confirm the car is in Station mode (MQTT is idle in AP-only mode).
+2. Open [MQTTX](https://mqttx.app/), connect to `broker.emqx.io:1883`.
+3. Subscribe to `esp32car/#` to watch telemetry; publish a command such as `F` to `esp32car/cmd`.
+
+> MQTT activates only when the ESP32 is connected to a home router; the original web UI and AP mode keep working unchanged.

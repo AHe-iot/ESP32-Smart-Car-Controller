@@ -1104,6 +1104,7 @@ void setup() {
   );
 
   server.begin();
+  mqttBegin();              // MQTT 模块初始化（二次开发）
   stopMotors();
   Serial.println("System Ready!");
 }
@@ -1135,4 +1136,6 @@ void loop() {
   else {
     delay(5);
   }
+
+  mqttLoop();               // MQTT 模块主循环（二次开发）
 }
